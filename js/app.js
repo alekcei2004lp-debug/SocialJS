@@ -23,6 +23,26 @@ const postTemplate = document.querySelector('#post-template');
 const postsMessage = document.querySelector('#posts-message');
 const reloadPosts = document.querySelector('#reload-posts');
 
+// Лайк
+const likesKey = 'likes';
+let likedPosts = getLikedPosts();
+function getLikedPosts() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(likesKey));
+        return Array.isArray(saved) ? saved : [];
+    } catch {
+        console.error('Ошибка');
+        return [];
+    }
+}
+
+// Изменение состояния лайка
+function updateLikeButton(button, isLiked) {
+    button.setAttribute('aria-pressed', isLiked);
+    button.querySelector('.like-icon').textContent = isLiked ? '❤️' : '🤍';
+}
+
+
 // Функция для создания аватарки пользователя
 function createUserCard(user) {
     const userCard = userTemplate.content.firstElementChild.cloneNode(true);
@@ -116,7 +136,8 @@ function createPostCard(post) {
     postCard.querySelector('p').textContent = post.body;
     postCard.querySelector('strong').textContent = post.user?.name || 'Недоступно';
     postCard.querySelector('.draft').hidden = post.status !== 'draft';
-    
+    const likeBtn = postCard.querySelector('.like-btn');
+    updateLikeButton(likeBtn, likedPosts.includes(postCard.dataset.id));
     return postCard;
 }
 
@@ -169,6 +190,25 @@ function showPage() {
         getUsers(currentPage);
     }
 }
+
+//Обработчик клика по кнопке лайка
+postsList.addEventListener('click', (event) => {
+    const likeBtn = event.target.closest('.like-btn');
+    if (!likeBtn) return;
+
+    const postId = likeBtn.closest('.post-card').dataset.id;
+    const isLiked = likedPosts.includes(postId);
+
+    const nextLikes = isLiked ? likedPosts.filter(id => id !== postId) : [...likedPosts, postId];
+    try {
+        localStorage.setItem(likesKey, JSON.stringify(nextLikes));
+        likedPosts = nextLikes;
+        updateLikeButton(likeBtn, !isLiked);
+    } catch (error) {
+        console.error('Не удалось сохранить лайк.', error);
+    }
+
+});
 
 // Обновление публикаций и переключение между страницами
 reloadPosts.addEventListener('click', getPosts);

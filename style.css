@@ -250,3 +250,20 @@ h1 {
     border-radius: 16px;
     font-size: 14px;
 }
+
+.like-btn {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 20px;
+    background: #f1f3f7;
+    color: #58647c;
+    cursor: pointer;
+    font: inherit;
+}
+
+.like-btn[aria-pressed="true"] {
+    background: #ffe8ee;
+    color: #b51c1c;
+}
+
