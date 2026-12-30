@@ -4,23 +4,23 @@ const userTemplate = document.querySelector('#user-template');
 // Функция для создания аватарки пользователя
 function createUserCard(user) {
     const userCard = userTemplate.content.firstElementChild.cloneNode(true);
-    const status = card.querySelector('.user-status');
-    const isOnline = user.status === 'online';
-    const avatarIndex = parseInt(user.id.slice(-1)) % 10;
+    const status = userCard.querySelector('.user-status');
+    const isOnline = user.status === 'active';
+    const avatarIndex = parseInt(user.id.slice(-2), 16) % 36;
 
-    card.querySelector('img').src = 'assets/faces/${avatarIndex}.svg';
-    card.querySelector('h2').textContent = user.name;
-    card.querySelector('p').textContent = user.email;
+    userCard.querySelector('img').src = `assets/faces/${avatarIndex}.svg`;
+    userCard.querySelector('h2').textContent = user.name;
+    userCard.querySelector('p').textContent = user.email;
 
-    status.textContent = isOnline ? 'Активен' : 'Неактивен';
+    status.textContent = isOnline ? 'Онлайн' : 'Офлайн';
     status.classList.toggle('active', isOnline);
 
-    return card;
+    return userCard;
 }
 
 function renderUsers(users) {
     if (!users.length) {
-        userList.textContent = 'Пользователи не найдены';
+        usersList.textContent = 'Пользователи не найдены';
         return;
     }
 
