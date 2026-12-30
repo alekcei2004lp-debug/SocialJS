@@ -31,17 +31,31 @@
 
     <h1>Люди</h1>
 
-    <div class="users-list" aria-live="polite"></div>
-        <template id="user-template">
-            <article class="user-card">
-                <img width="48" height="48" alt="">
-                <div class="user-info">
-                    <h2></h2>
-                    <p></p>
-                </div>
-                <span class="user-status"></span>
-            </article>
-        </template>
+    <div class="users-layout">
+    <div>
+        <nav class="pagination" aria-label="Страницы пользователей">
+            <button type="button" id="prev-page">← Назад</button>
+            <span id="page-info" aria-live="polite"></span>
+            <button type="button" id="next-page">Далее →</button>
+        </nav>
+
+        <div id="users-message" role="status"></div>
+
+        <div class="users-list" aria-live="polite"></div>
+    </div>
+
+    <aside class="users-panel">
+        <img src="assets/lake.svg" width="660" height="264" alt="">
+
+        <p>
+            Всего пользователей
+            <strong id="users-total">—</strong>
+        </p>
+
+        <button type="button" id="reload-users">
+            Обновить список
+        </button>
+    </aside>
     </div>
 
 </main>
