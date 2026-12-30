@@ -1,3 +1,47 @@
+
+// Авторизация GoRest
+const authPanel = document.querySelector('#auth-panel');
+const authForm = document.querySelector('#auth-form');
+const tokenInput = document.querySelector('#api-token');
+const disconnectBtn = document.querySelector('#disconnect');
+const authMessage = document.querySelector('#auth-message');
+
+// Токен из "печенек"
+function getToken() {
+    const cookie = document.cookie.split('; ')
+    .find(item => item.startsWith('socialjs_token='));
+
+    return cookie
+        ? decodeURIComponent(cookie.slice('socialjs_token='.length))
+        : '';
+}
+
+// Сейв и удаление токена
+function setToken(token) {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    const expires = token ? '' : '; Max-Age=0';
+
+    document.cookie = `socialjs_token=${encodeURIComponent(token)}; SameSite=Strict${secure}${expires}`;
+}
+
+// axios
+const api = axios.create({
+    baseURL: 'https://gorest.co.in/public/v3/',
+    allowAbsoluteUrls: false,
+    timeout: 10000
+});
+
+// Добалвение токена к запросам
+api.interceptors.request.use(config => {
+    const token = getToken();
+
+    if (token && !config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
 const usersList = document.querySelector('.users-list');
 const userTemplate = document.querySelector('#user-template');
 
@@ -102,8 +146,8 @@ async function getUsers(page = 1) {
     usersMessage.textContent = 'Загрузка пользователей...';
 
     try {
-        const response = await axios.get(
-            'https://gorest.co.in/public/v3/users',
+        const response = await api.get(
+            'users',
             {
                 params: {
                     'page[size]': 10,
@@ -125,7 +169,7 @@ async function getUsers(page = 1) {
 
     } catch (error) {
         usersMessage.textContent = 'Ошибка при загрузке пользователей. Попробуйте еще раз.';
-        console.error(error);
+        handleApiError(error);;
     } finally {
     updateButtons(false);
     }
@@ -171,7 +215,7 @@ async function getPosts() {
     postsPageInfo.textContent = '';
 
     try {
-        const response = await axios.get('https://gorest.co.in/public/v3/posts', 
+        const response = await api.get('posts',
             {
                 params: {
                     'page[size]': postsPageSize,
@@ -199,7 +243,7 @@ async function getPosts() {
     } catch (error) {
         postsList.replaceChildren();
         postsMessage.textContent = 'Ошибка при загрузке публикаций. Попробуйте еще раз.';
-        console.error(error);
+        handleApiError(error);
     } finally {
         reloadPosts.disabled = false;
         postFilter.disabled = false;
@@ -238,8 +282,8 @@ async function getPost(postId) {
     postMessage.textContent = 'Загрузка публикаций...';
 
     try {
-        const response = await axios.get(
-            `https://gorest.co.in/public/v3/posts/${postId}`,
+        const response = await api.get(
+            `posts/${postId}`,
             {
                 params: {
                     include: 'user,comments'
@@ -269,7 +313,7 @@ async function getPost(postId) {
         postMessage.textContent = error.response?.status === 404
             ? 'Публикация не найдена'
             : 'Не удалось загрузить публикацию';
-        console.error(error);
+        handleApiError(error);
     }
 }
 
@@ -319,6 +363,78 @@ postsList.addEventListener('click', (event) => {
 
 });
 
+// Проверка токена
+const hasToken = Boolean(getToken());
+
+authForm.hidden = hasToken;
+disconnectBtn.hidden = !hasToken;
+
+if (hasToken) {
+    authPanel.querySelector('summary').textContent =
+        'GoRest · токен сохранён';
+}
+
+// Подключение к GoRest
+authForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const token = tokenInput.value.trim();
+    const button = authForm.querySelector('button');
+    if (!token || button.disabled) return;
+    button.disabled = true;
+    authMessage.textContent = 'Проверяем токен...';
+
+    try {
+        await api.get('users', {
+            params: {
+                'page[size]': 1
+            },
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        
+        setToken(token);
+        if (getToken() !== token) {
+            authMessage.textContent = 'Браузер не сохранил cookie';
+            return;
+        }
+        location.reload();
+        } catch (error) {
+            const status = error.response?.status;
+            if (status === 401) {
+                authMessage.textContent = 'Токен не принят';
+            } else if (status === 403) {
+                authMessage.textContent = 'Проверь право users:read';
+            } else {
+                authMessage.textContent = 'Не удалось проверить токен. Попробуй ещё раз.';
+            }
+
+        } finally {
+            tokenInput.value = '';
+            button.disabled = false;
+        }
+    });
+
+// Отключение от GoRest
+disconnectBtn.addEventListener('click', () => {
+    setToken('');
+    location.reload();
+});
+
+// Обработка ошибок API
+function handleApiError(error) {
+    const status = error.response?.status;
+
+    console.error(status, error.message);
+
+    if (status === 401 || status === 403) {
+        authPanel.open = true;
+        authMessage.textContent = 'Проверь токен и права доступа';
+    }
+}
+
+
+
 // Обновление публикаций и переключение между страницами
 reloadPosts.addEventListener('click', getPosts);
 window.addEventListener('hashchange', showPage);
@@ -341,5 +457,4 @@ prevPosts.addEventListener('click', () => {
     postsPage--;
     getPosts();
 });
-
 

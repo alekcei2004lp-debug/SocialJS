@@ -29,6 +29,25 @@
     </div>
 </header>
         <main class="container">
+            <details id="auth-panel">
+                <summary>Подключение к GoRest</summary>  
+                <form id="auth-form">
+                    <input
+                        id="api-token"
+                        type="password"
+                        placeholder="Токен GoRest"
+                        aria-label="Токен GoRest"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit">Подключить</button>
+                </form>
+                <button id="disconnect" type="button" hidden>
+                    Отключить
+                </button>
+                <div id="auth-message" role="status"></div>
+            </details>
+            
         <section id="users-page">
 
     <h1>Люди</h1>
