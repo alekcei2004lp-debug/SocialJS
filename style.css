@@ -133,7 +133,8 @@ h1 {
 }
 
 /* Кнопки */ 
-.users-layout button {
+.users-layout button,
+#reload-posts {
     border: 0;
     border-radius: 10px;
     padding: 10px 14px;
@@ -148,11 +149,13 @@ h1 {
     width: calc(100% - 32px);
 }
 
-.users-layout button:hover:not(:disabled) {
+.users-layout button:hover:not(:disabled),
+#reload-posts:hover:not(:disabled) {
     background: #dfe3ff;
 }
 
-.users-layout button:disabled {
+.users-layout button:disabled,
+#reload-posts:disabled {
     opacity: 0.5;
     cursor: default;
 }
@@ -191,4 +194,59 @@ h1 {
         grid-column: 2;
         justify-self: start;
     }
+}
+
+/* Навигация по страницам */
+.header-content {
+    flex-wrap: wrap;
+    padding-block: 10px;
+}
+
+.header nav,
+.feed-header,
+.post-author {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Лента */
+.feed-header {
+    justify-content: space-between;
+}
+
+.posts-list {
+    display: grid;
+    gap: 16px;
+    margin: 12px 0 32px;
+}
+
+.post-card {
+    padding: 20px;
+    background: white;
+    border: 1px solid #e4e8f0;
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+
+.post-card h2 {
+    margin: 16px 0 8px;
+    font-size: 20px;
+}
+
+.post-card p {
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre-wrap;    
+}
+
+/* Статус публикации */
+.draft {
+    margin-left: auto;
+    padding: 5px 10px;
+    background: #fff1d6;
+    color: #874900;
+    border-radius: 16px;
+    font-size: 14px;
 }

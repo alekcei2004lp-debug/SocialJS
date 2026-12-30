@@ -12,6 +12,17 @@ const pageSize = 10;
 let currentPage = 1;
 let totalPages = 1;
 
+// Навигация
+const usersPage = document.querySelector('#users-page');
+const feedPage = document.querySelector('#feed-page');
+const menuLinks = document.querySelectorAll('.header nav a');
+
+//Публикация
+const postsList = document.querySelector('.posts-list');
+const postTemplate = document.querySelector('#post-template');
+const postsMessage = document.querySelector('#posts-message');
+const reloadPosts = document.querySelector('#reload-posts');
+
 // Функция для создания аватарки пользователя
 function createUserCard(user) {
     const userCard = userTemplate.content.firstElementChild.cloneNode(true);
@@ -80,7 +91,8 @@ async function getUsers(page = 1) {
     updateButtons(false);
     }
 }
-    // Обработчики событий для кнопок пагинации
+
+// Обработчики событий для кнопок пагинации
     prevBtn.addEventListener('click', () => {
         getUsers(currentPage - 1);
     });
@@ -93,4 +105,72 @@ async function getUsers(page = 1) {
         getUsers(currentPage);
     });
 
-getUsers(currentPage);
+// Функция для создания карточки публикации
+function createPostCard(post) {
+    const postCard = postTemplate.content.firstElementChild.cloneNode(true);
+    const avatarIndex = parseInt(post.user_id.slice(-2), 16) % 36;
+    postCard.dataset.id = post.id;
+    postCard.dataset.userId = post.user_id;
+    postCard.querySelector('img').src = `assets/faces/${avatarIndex}.svg`;
+    postCard.querySelector('h2').textContent = post.title;
+    postCard.querySelector('p').textContent = post.body;
+    postCard.querySelector('strong').textContent = post.user?.name || 'Недоступно';
+    postCard.querySelector('.draft').hidden = post.status !== 'draft';
+    
+    return postCard;
+}
+
+async function getPosts() {
+    if (reloadPosts.disabled) return;
+    postsMessage.textContent = 'Загрузка публикаций...';
+    reloadPosts.disabled = true;
+
+    try {
+        const response = await axios.get('https://gorest.co.in/public/v3/posts', 
+            {
+                params: {
+                    'page[size]': 20,
+                    include: 'user'
+                },
+                timeout: 10000
+            }
+        );
+
+        const posts = response.data.data;
+        postsList.replaceChildren(...posts.map(createPostCard));
+        postsMessage.textContent = posts.length ? '' : 'Публикации не найдены';
+    } catch (error) {
+        postsMessage.textContent = 'Ошибка при загрузке публикаций. Попробуйте еще раз.';
+        console.error(error);
+    } finally {
+        reloadPosts.disabled = false;
+    }
+}
+
+// Переключение между страницами
+function showPage() {
+    const isFeed = location.hash === '#feed';
+    usersPage.hidden = isFeed;
+    feedPage.hidden = !isFeed;
+    const currentHash = isFeed ? '#feed' : '#users';
+    menuLinks.forEach(link => {
+        if (link.hash === currentHash) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+
+    if (isFeed && !postsList.children.length) {
+        getPosts();
+    }
+
+    if (!isFeed && !usersList.children.length && !reloadBtn.disabled) {
+        getUsers(currentPage);
+    }
+}
+
+// Обновление публикаций и переключение между страницами
+reloadPosts.addEventListener('click', getPosts);
+window.addEventListener('hashchange', showPage);
+showPage();

@@ -23,11 +23,13 @@
         </a>
         <nav aria-label="Основное меню">
             <a href="#users" aria-current="page">Люди</a>
+            <a href="#feed">Лента</a>
         </nav>
 
     </div>
 </header>
-    <main class="container" id="users">
+        <main class="container">
+        <section id="users-page">
 
     <h1>Люди</h1>
 
@@ -57,7 +59,21 @@
         </button>
     </aside>
     </div>
+    
+    </section>
+    <section id="feed-page" hidden>
+        <div class="feed-header">
+            <h1>Лента</h1>
+            <button type="button" id="reload-posts">
+                Обновить
+            </button>
+        </div>
 
+        <div id="posts-message" role="status"></div>
+
+        <div class="posts-list"></div>
+    </section>
+    
 </main>
     <template id="user-template">
      <article class="user-card">
@@ -71,6 +87,19 @@
             <span class="user-status"></span>
         </article>
     </template>
+
+    <template id="post-template">
+    <article class="post-card">
+        <div class="post-author">
+            <img width="40" height="40" alt="">
+            <strong></strong>
+            <span class="draft" hidden>Черновик</span>
+        </div>
+        <h2></h2>
+        <p></p>
+    </article>
+    </template>
+    
 </body>
 
 </html>
