@@ -31,16 +31,17 @@
 
     <h1>Люди</h1>
 
-    <div class="users-list" aria-live="polite">
-        <article class="user-card">
-            <img src="assets/faces/0.svg"
-                width="48" height="48" alt="">
-            <div class="user-info">
-                <h2>Алексей Петров</h2>
-                <p>alexey@example.com</p>
-            </div>
-            <span class="user-status active">Активен</span>
-        </article>
+    <div class="users-list" aria-live="polite"></div>
+        <template id="user-template">
+            <article class="user-card">
+                <img width="48" height="48" alt="">
+                <div class="user-info">
+                    <h2></h2>
+                    <p></p>
+                </div>
+                <span class="user-status"></span>
+            </article>
+        </template>
     </div>
 
 </main>
