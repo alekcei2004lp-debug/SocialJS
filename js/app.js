@@ -70,9 +70,8 @@ async function getUsers(page = 1) {
 
         currentPage = page;
         totalPages = Math.max(1, Math.ceil(meta.total / pageSize));
-        usersTotal.textContent = `Всего пользователей: ${meta.total}`;
+        usersTotal.textContent = meta.total;
         pageInfo.textContent = `Страница ${currentPage} из ${totalPages}`;
-        renderUsers(response.data.data);
 
     } catch (error) {
         usersMessage.textContent = 'Ошибка при загрузке пользователей. Попробуйте еще раз.';
@@ -80,7 +79,7 @@ async function getUsers(page = 1) {
     } finally {
     updateButtons(false);
     }
-
+}
     // Обработчики событий для кнопок пагинации
     prevBtn.addEventListener('click', () => {
         getUsers(currentPage - 1);
@@ -93,5 +92,5 @@ async function getUsers(page = 1) {
     reloadBtn.addEventListener('click', () => {
         getUsers(currentPage);
     });
-}
+
 getUsers(currentPage);
