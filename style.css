@@ -296,3 +296,32 @@ h1 {
         text-align: center;
     }
 }
+
+/* Страница публикации */
+.post-link {
+    color: #3544ce;
+    font-weight: 600;
+}
+
+.post-card .post-link {
+    margin-left: 12px;
+}
+
+#post-page {
+    padding-block: 24px;
+}
+
+#post-page h1 {
+    margin: 12px 0;
+    font-size: 26px;
+}
+
+/* Комментарии */
+#comments-list {
+    display: grid;
+    gap: 12px;
+}
+
+#comments-list small {
+    color: #58647c;
+}

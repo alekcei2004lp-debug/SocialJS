@@ -104,6 +104,24 @@
         <div class="posts-list"></div>
     </section>
     
+    <section id="post-page" hidden> 
+        <a class="post-link" href="#feed"> ← К ленте </a>
+        <p id="post-message" role="status"></p>
+        <div id="post-content" hidden>
+            <article class="post-card">
+                <span class="draft" hidden>Черновик</span>
+                <h1></h1>
+                <p id="post-body"></p>
+            </article>
+
+            <h2>Об авторе</h2>
+            <div id="post-author"></div>
+
+            <h2>Комментарии</h2>
+            <div id="comments-list"></div>
+        </div>
+    </section>
+
 </main>
     <template id="user-template">
      <article class="user-card">
@@ -130,6 +148,8 @@
         <button type="button" class="like-btn" aria-pressed="false">
                 <span class="like-icon" aria-hidden="true">♡</span> Нравится
         </button>
+    
+    <a class="post-link">Читать →</a>
 
     </article>
     </template>

@@ -35,6 +35,13 @@ const postStatus = document.querySelector('#post-status');
 const postSort = document.querySelector('#post-sort');
 const postFilter = document.querySelector('#post-filters');
 
+// Страница публикации
+const postPage = document.querySelector('#post-page');
+const postContent = document.querySelector('#post-content');
+const postMessage = document.querySelector('#post-message');
+const postAuthor = document.querySelector('#post-author');
+const commentsList = document.querySelector('#comments-list');
+
 // Лайк
 const likesKey = 'likes';
 let likedPosts = getLikedPosts();
@@ -148,6 +155,7 @@ function createPostCard(post) {
     postCard.querySelector('p').textContent = post.body;
     postCard.querySelector('strong').textContent = post.user?.name || 'Недоступно';
     postCard.querySelector('.draft').hidden = post.status !== 'draft';
+    postCard.querySelector('.post-link').href = `#post/${post.id}`;
     const likeBtn = postCard.querySelector('.like-btn');
     updateLikeButton(likeBtn, likedPosts.includes(postCard.dataset.id));
     return postCard;
@@ -198,12 +206,82 @@ async function getPosts() {
     }
 }
 
+// Комментарии
+function renderComments(comments) {
+    commentsList.replaceChildren();
+
+    if (!comments.length) {
+        commentsList.textContent = 'Комментариев пока нет';
+        return;
+    }
+
+    comments.forEach(comment => {
+        const card = document.createElement('article');
+        const date = document.createElement('small');
+        const text = document.createElement('p');
+
+        card.className = 'post-card';
+
+        date.textContent = new Date(comment.created_at)
+        .toLocaleString('ru-RU');
+
+        text.textContent = comment.body;
+
+        card.append(date, text);
+        commentsList.append(card);
+
+    });
+}
+
+async function getPost(postId) {
+    postContent.hidden = true;
+    postMessage.textContent = 'Загрузка публикаций...';
+
+    try {
+        const response = await axios.get(
+            `https://gorest.co.in/public/v3/posts/${postId}`,
+            {
+                params: {
+                    include: 'user,comments'
+                },
+                timeout: 10000
+            }
+        );
+
+        if (location.hash !== `#post/${postId}`) return;
+        const post = response.data;
+
+        postContent.querySelector('h1').textContent = post.title;
+        postContent.querySelector('#post-body').textContent = post.body;
+        postContent.querySelector('.draft').hidden = post.status !== 'draft';
+
+        if (post.user) {
+            postAuthor.replaceChildren(createUserCard(post.user));
+        } else {
+            postAuthor.textContent = 'Автор недоступен';
+        }
+
+        renderComments(post.comments ?? []);
+        postMessage.textContent = '';
+        postContent.hidden = false;
+    } catch (error) {
+        if (location.hash !== `#post/${postId}`) return;
+        postMessage.textContent = error.response?.status === 404
+            ? 'Публикация не найдена'
+            : 'Не удалось загрузить публикацию';
+        console.error(error);
+    }
+}
+
 // Переключение между страницами
 function showPage() {
+    const postId = location.hash.match(/^#post\/([\w-]+)$/)?.[1];
     const isFeed = location.hash === '#feed';
-    usersPage.hidden = isFeed;
+    const isUsers = !isFeed && !postId;
+    usersPage.hidden = !isUsers;
     feedPage.hidden = !isFeed;
-    const currentHash = isFeed ? '#feed' : '#users';
+    postPage.hidden = !postId;
+    const currentHash = isUsers ? '#users' : '#feed';
     menuLinks.forEach(link => {
         if (link.hash === currentHash) {
             link.setAttribute('aria-current', 'page');
@@ -212,11 +290,12 @@ function showPage() {
         }
     });
 
-    if (isFeed && !postsList.children.length) {
+    if (postId) {
+        window.scrollTo(0, 0);
+        getPost(postId);
+    } else if (isFeed && !postsList.children.length) {
         getPosts();
-    }
-
-    if (!isFeed && !usersList.children.length && !reloadBtn.disabled) {
+    } else if (isUsers && !usersList.children.length && !reloadBtn.disabled) {
         getUsers(currentPage);
     }
 }
