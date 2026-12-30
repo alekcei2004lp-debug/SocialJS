@@ -87,6 +87,18 @@
                 </select>
             </label>
         </fieldset> 
+        
+        <nav class="pagination" aria-label="Страница публикаций">
+            <button type="button" id="prev-posts" disabled>
+                ← Назад
+            </button>
+            <span id="posts-page-info" aria-live="polite"></span>
+            <button type="button" id="next-posts" disabled>
+                Далее →
+            </button>
+        </nav>
+
+
         <div id="posts-message" role="status"></div>
 
         <div class="posts-list"></div>

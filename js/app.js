@@ -12,6 +12,13 @@ const pageSize = 10;
 let currentPage = 1;
 let totalPages = 1;
 
+// пагинация для ленты
+const prevPosts = document.querySelector('#prev-posts');
+const nextPosts = document.querySelector('#next-posts');
+const postsPageInfo = document.querySelector('#posts-page-info');
+const postsPageSize = 20;
+let postsPage = 1;
+
 // Навигация
 const usersPage = document.querySelector('#users-page');
 const feedPage = document.querySelector('#feed-page');
@@ -151,12 +158,16 @@ async function getPosts() {
     postsMessage.textContent = 'Загрузка публикаций...';
     reloadPosts.disabled = true;
     postFilter.disabled = true;
+    nextPosts.disabled = true;
+    prevPosts.disabled = true;
+    postsPageInfo.textContent = '';
 
     try {
         const response = await axios.get('https://gorest.co.in/public/v3/posts', 
             {
                 params: {
-                    'page[size]': 20,
+                    'page[size]': postsPageSize,
+                    'page[number]': postsPage,
                     include: 'user',
                     sort: postSort.value,
                     'filter[status]': postStatus.value || undefined
@@ -166,8 +177,17 @@ async function getPosts() {
         );
 
         const posts = response.data.data;
+        const postsTotalPages = Math.ceil(
+            response.data.meta.total / postsPageSize
+        );
         postsList.replaceChildren(...posts.map(createPostCard));
         postsMessage.textContent = posts.length ? '' : 'Публикации не найдены';
+        if (posts.length) {
+            postsPageInfo.textContent = `Страница ${postsPage} из ${postsTotalPages}`;
+        }
+        prevPosts.disabled = postsPage <= 1;
+        nextPosts.disabled = postsPage >= postsTotalPages;
+
     } catch (error) {
         postsList.replaceChildren();
         postsMessage.textContent = 'Ошибка при загрузке публикаций. Попробуйте еще раз.';
@@ -226,4 +246,21 @@ window.addEventListener('hashchange', showPage);
 showPage();
 
 // Изменение сортировки и фильтрации публикаций
-postFilter.addEventListener('change', getPosts);
+postFilter.addEventListener('change', () => {
+    postsPage = 1;
+    getPosts();
+});
+
+//Следующая и предыдущая страница публикаций
+
+nextPosts.addEventListener('click', () => {
+    postsPage++;
+    getPosts();
+});
+
+prevPosts.addEventListener('click', () => {
+    postsPage--;
+    getPosts();
+});
+
+

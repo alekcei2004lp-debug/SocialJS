@@ -133,7 +133,7 @@ h1 {
 }
 
 /* Кнопки */ 
-.users-layout button,
+:is(.users-layout, .pagination) button,
 #reload-posts {
     border: 0;
     border-radius: 10px;
@@ -149,12 +149,12 @@ h1 {
     width: calc(100% - 32px);
 }
 
-.users-layout button:hover:not(:disabled),
+:is(.users-layout, .pagination) button:hover:not(:disabled),
 #reload-posts:hover:not(:disabled) {
     background: #dfe3ff;
 }
 
-.users-layout button:disabled,
+:is(.users-layout, .pagination) button:disabled,
 #reload-posts:disabled {
     opacity: 0.5;
     cursor: default;
@@ -166,6 +166,8 @@ h1 {
     justify-content: space-between;
     margin-bottom: 12px;
     font-size: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 #users-message:not(:empty) {
@@ -287,3 +289,10 @@ h1 {
     font: inherit;
 }
 
+@media (max-width: 360px) {
+    .pagination span {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+}
