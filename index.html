@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>СоцСеть</title>
+
+    <link rel="icon" href="assets/mark.svg">
+    <link rel="stylesheet" href="style.css">
+
+    <script defer src="assets/axios.min.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+
+<body>
+    <header class="header">
+    <div class="container header-content">
+        <a class="logo" href="#users">
+            <img src="assets/mark.svg" width="40" height="38" alt="">
+            СоцСеть
+        </a>
+        <nav aria-label="Основное меню">
+            <a href="#users" aria-current="page">Люди</a>
+        </nav>
+
+    </div>
+</header>
+    <main class="container" id="users">
+
+    <h1>Люди</h1>
+
+    <div class="users-list" aria-live="polite">
+        <article class="user-card">
+            <img src="assets/faces/0.svg"
+                width="48" height="48" alt="">
+            <div class="user-info">
+                <h2>Алексей Петров</h2>
+                <p>alexey@example.com</p>
+            </div>
+            <span class="user-status active">Активен</span>
+        </article>
+    </div>
+
+</main>
+</body>
+
+</html>
