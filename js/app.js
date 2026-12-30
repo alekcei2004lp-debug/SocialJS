@@ -23,6 +23,11 @@ const postTemplate = document.querySelector('#post-template');
 const postsMessage = document.querySelector('#posts-message');
 const reloadPosts = document.querySelector('#reload-posts');
 
+// Сортировка
+const postStatus = document.querySelector('#post-status');
+const postSort = document.querySelector('#post-sort');
+const postFilter = document.querySelector('#post-filters');
+
 // Лайк
 const likesKey = 'likes';
 let likedPosts = getLikedPosts();
@@ -145,13 +150,16 @@ async function getPosts() {
     if (reloadPosts.disabled) return;
     postsMessage.textContent = 'Загрузка публикаций...';
     reloadPosts.disabled = true;
+    postFilter.disabled = true;
 
     try {
         const response = await axios.get('https://gorest.co.in/public/v3/posts', 
             {
                 params: {
                     'page[size]': 20,
-                    include: 'user'
+                    include: 'user',
+                    sort: postSort.value,
+                    'filter[status]': postStatus.value || undefined
                 },
                 timeout: 10000
             }
@@ -161,10 +169,12 @@ async function getPosts() {
         postsList.replaceChildren(...posts.map(createPostCard));
         postsMessage.textContent = posts.length ? '' : 'Публикации не найдены';
     } catch (error) {
+        postsList.replaceChildren();
         postsMessage.textContent = 'Ошибка при загрузке публикаций. Попробуйте еще раз.';
         console.error(error);
     } finally {
         reloadPosts.disabled = false;
+        postFilter.disabled = false;
     }
 }
 
@@ -214,3 +224,6 @@ postsList.addEventListener('click', (event) => {
 reloadPosts.addEventListener('click', getPosts);
 window.addEventListener('hashchange', showPage);
 showPage();
+
+// Изменение сортировки и фильтрации публикаций
+postFilter.addEventListener('change', getPosts);

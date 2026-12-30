@@ -68,7 +68,25 @@
                 Обновить
             </button>
         </div>
-
+        <fieldset id="post-filters" aria-label="Настройка ленты">
+            <label>
+                Статус публикации:
+                <select id="post-status">
+                    <option value="">Все</option>
+                    <option value="published">Опубликованные</option>
+                    <option value="draft">Черновики</option>
+                </select>
+            </label>
+            <label>
+                Сортировка:
+                <select id="post-sort">
+                    <option value="-created_at">Сначала новые</option>
+                    <option value="created_at">Сначала старые</option>
+                    <option value="title">По алфавиту</option>
+                    <option value="-title">В обратном алфавитном порядке</option>
+                </select>
+            </label>
+        </fieldset> 
         <div id="posts-message" role="status"></div>
 
         <div class="posts-list"></div>
@@ -96,11 +114,11 @@
             <span class="draft" hidden>Черновик</span>
         </div>
         <h2></h2>
-            <button type="button" class="like-btn" aria-pressed="false">
-                <span class="like-icon" aria-hidden="true">♡</span> Нравится
-            </button>
-                <span class="like-count"></span>
         <p></p>
+        <button type="button" class="like-btn" aria-pressed="false">
+                <span class="like-icon" aria-hidden="true">♡</span> Нравится
+        </button>
+
     </article>
     </template>
 

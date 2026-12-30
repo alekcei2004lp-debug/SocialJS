@@ -267,3 +267,23 @@ h1 {
     color: #b51c1c;
 }
 
+/* Сортировка */
+#post-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+#post-filters select {
+    padding: 8px 12px;
+    border: 1px solid #e4e8f0;
+    border-radius: 10px;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+
