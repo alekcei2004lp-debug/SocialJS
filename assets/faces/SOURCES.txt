@@ -1,0 +1,46 @@
+Аватары для проекта «СоцСеть»
+
+36 статичных эмодзи из ресурсов Telegram Desktop. Размер каждого файла SVG — 48 × 48 пикселей. Внутри находится исходный значок размером 72 × 72 пикселя на цветном круге.
+
+Источники изображений
+https://github.com/telegramdesktop/tdesktop/blob/dev/Telegram/Resources/emoji/emoji_1.webp
+https://github.com/telegramdesktop/tdesktop/blob/dev/Telegram/Resources/emoji/emoji_5.webp
+
+Индексы в исходных таблицах, отсчёт с нуля
+Файл | Таблица | Столбец | Строка
+0.svg | emoji_1.webp | 31 | 0
+1.svg | emoji_5.webp | 11 | 4
+2.svg | emoji_1.webp | 11 | 0
+3.svg | emoji_5.webp | 13 | 4
+4.svg | emoji_1.webp | 22 | 3
+5.svg | emoji_5.webp | 16 | 4
+6.svg | emoji_5.webp | 10 | 5
+7.svg | emoji_1.webp | 1 | 1
+8.svg | emoji_5.webp | 6 | 4
+9.svg | emoji_1.webp | 20 | 3
+10.svg | emoji_5.webp | 30 | 4
+11.svg | emoji_1.webp | 2 | 1
+12.svg | emoji_5.webp | 15 | 4
+13.svg | emoji_1.webp | 15 | 0
+14.svg | emoji_5.webp | 10 | 4
+15.svg | emoji_1.webp | 17 | 3
+16.svg | emoji_5.webp | 21 | 4
+17.svg | emoji_1.webp | 30 | 0
+18.svg | emoji_1.webp | 10 | 3
+19.svg | emoji_5.webp | 28 | 4
+20.svg | emoji_1.webp | 2 | 0
+21.svg | emoji_5.webp | 8 | 4
+22.svg | emoji_1.webp | 24 | 3
+23.svg | emoji_5.webp | 12 | 4
+24.svg | emoji_5.webp | 18 | 4
+25.svg | emoji_1.webp | 12 | 0
+26.svg | emoji_5.webp | 17 | 4
+27.svg | emoji_1.webp | 25 | 0
+28.svg | emoji_5.webp | 0 | 6
+29.svg | emoji_5.webp | 10 | 6
+30.svg | emoji_1.webp | 14 | 0
+31.svg | emoji_5.webp | 5 | 5
+32.svg | emoji_1.webp | 21 | 3
+33.svg | emoji_5.webp | 19 | 4
+34.svg | emoji_1.webp | 17 | 0
+35.svg | emoji_5.webp | 14 | 4
