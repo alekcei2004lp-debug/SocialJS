@@ -94,6 +94,11 @@ const profileMessage = document.querySelector('#profile-message');
 const profileKey = 'socialjs.profile';
 let currentUser = null;
 
+// Создание поста
+const newPostPanel = document.querySelector('#new-post-panel');
+const newPostForm = document.querySelector('#new-post-form');
+const newPostMessage = document.querySelector('#new-post-message');
+let refreshPending = false;
 
 // Лайк
 const likesKey = 'likes';
@@ -158,6 +163,7 @@ function showProfile(user) {
     profileView.querySelector('strong').textContent = user.name;
     profileView.hidden = false;
     profilePanel.hidden = true;
+    newPostPanel.hidden = false;
 }
 
 // Получение профиля из localStorage
@@ -235,7 +241,10 @@ function createPostCard(post) {
 }
 
 async function getPosts() {
-    if (reloadPosts.disabled) return;
+    if (reloadPosts.disabled) {
+        refreshPending = true;
+        return;
+    }
     postsMessage.textContent = 'Загрузка публикаций...';
     reloadPosts.disabled = true;
     postFilter.disabled = true;
@@ -276,6 +285,10 @@ async function getPosts() {
     } finally {
         reloadPosts.disabled = false;
         postFilter.disabled = false;
+        if (refreshPending) {
+            refreshPending = false;
+            getPosts();
+        }
     }
 }
 
@@ -560,4 +573,59 @@ profileForm.addEventListener('submit', async (event) => {
     }
 
     getUsers(1);
+});
+
+// Создание постов
+newPostForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const group = newPostForm.querySelector('fieldset');
+    if (group.disabled) return;
+
+    if (!currentUser || !getToken()) {
+        newPostMessage.textContent =
+            'Проверка подключения.';
+        return;
+    }
+
+    const fields = new FormData(newPostForm);
+    const title = fields.get('title').trim();
+    const body = fields.get('body').trim();
+    if (!title || !body) {
+        newPostMessage.textContent =
+            'Заполни текст.';
+        return;
+    }
+
+    group.disabled = true;
+    newPostMessage.textContent = 'Публикация...';
+
+    try {
+        await api.post('posts', {
+            user_id: currentUser.id,
+            title,
+            body,
+            status: 'published'
+        });
+    } catch (error) {
+        handleApiError(error);
+        newPostMessage.textContent =
+            error.response?.status === 403
+                ? 'Проверь право posts'
+                : 'Не удалось подтвердить публикацию. Проверь ленту.';
+
+            return;
+    } finally {
+        group.disabled = false;
+    }
+
+    newPostForm.reset();
+    newPostPanel.open = false;
+    newPostMessage.textContent = 'Пост опубликован.';
+
+    postStatus.value = '';
+    postSort.value = '-created_at';
+    postsPage = 1;
+
+    getPosts();
+
 });

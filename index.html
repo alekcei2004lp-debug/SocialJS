@@ -112,6 +112,32 @@
                 Обновить
             </button>
         </div>
+        
+    <details id="new-post-panel" class="form-panel" hidden>
+        <summary>Написать пост</summary>
+
+        <form id="new-post-form">
+            <fieldset>
+                <input
+                    name="title"
+                    placeholder="Заголовок"
+                    aria-label="Заголовок"
+                    required
+                >
+                <textarea
+                    name="body"
+                    rows="4"
+                    placeholder="Что нового?"
+                    aria-label="Текст поста"
+                    required
+                ></textarea>
+
+                <button type="submit">Опубликовать</button>
+            </fieldset>
+        </form>
+    </details>
+    <div id="new-post-message" role="status"></div>
+
         <fieldset id="post-filters" aria-label="Настройка ленты">
             <label>
                 Статус публикации:
