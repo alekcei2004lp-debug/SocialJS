@@ -327,7 +327,7 @@ h1 {
 }
 
 /* Подключение к GoRest */
-#auth-panel {
+.form-panel {
     margin-top: 16px;
     padding: 14px;
     background: white;
@@ -335,14 +335,14 @@ h1 {
     border-radius: 16px;
 }
 
-#auth-panel summary,
-#auth-panel button {
+.form-panel summary,
+.form-panel button {
     color: #3544ce;
     cursor: pointer;
 }
 
-#auth-panel input,
-#auth-panel button {
+.form-panel input,
+.form-panel button {
     margin-top: 10px;
     padding: 10px;
     max-width: 100%;
@@ -351,10 +351,37 @@ h1 {
     border-radius: 10px;
 }
 
-#auth-panel button {
+.form-panel button {
     background: #eef0ff;
 }
 
 #auth-message:not(:empty) {
     margin-top: 10px;
+}
+
+/* Профиль пользователя */
+#profile-view:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+#profile-view img {
+    border-radius: 50%;
+}
+
+#profile-form {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+}
+
+#profile-form input {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+#profile-message:not(:empty) {
+    margin: 12px 0;
 }

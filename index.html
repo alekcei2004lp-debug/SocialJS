@@ -25,11 +25,14 @@
             <a href="#users" aria-current="page">Люди</a>
             <a href="#feed">Лента</a>
         </nav>
-
+        <div id="profile-view" hidden>
+            <img width="36" height="36" alt="">
+            <strong></strong>
+        </div>
     </div>
 </header>
         <main class="container">
-            <details id="auth-panel">
+            <details id="auth-panel" class="form-panel">
                 <summary>Подключение к GoRest</summary>  
                 <form id="auth-form">
                     <input
@@ -49,7 +52,29 @@
             </details>
             
         <section id="users-page">
+        <details id="profile-panel" class="form-panel" hidden>
+        <summary>Создать профиль</summary>
+        <form id="profile-form">
+            <input
+                name="name"
+                placeholder="Имя"
+                aria-label="Имя"
+                required
+            >
 
+            <input
+                name="email"
+                type="email"
+                placeholder="Почта"
+                aria-label="Почта"
+                required
+            >
+            <button type="submit">Создать</button>
+        </form>
+    </details>
+
+    <div id="profile-message" role="status"></div>
+        
     <h1>Люди</h1>
 
     <div class="users-layout">

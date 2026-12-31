@@ -86,6 +86,15 @@ const postMessage = document.querySelector('#post-message');
 const postAuthor = document.querySelector('#post-author');
 const commentsList = document.querySelector('#comments-list');
 
+// Профиль пользователя
+const profileView = document.querySelector('#profile-view');
+const profilePanel = document.querySelector('#profile-panel');
+const profileForm = document.querySelector('#profile-form');
+const profileMessage = document.querySelector('#profile-message');
+const profileKey = 'socialjs.profile';
+let currentUser = null;
+
+
 // Лайк
 const likesKey = 'likes';
 let likedPosts = getLikedPosts();
@@ -138,6 +147,26 @@ function updateButtons(loading) {
     prevBtn.disabled = loading || currentPage <= 1;
     nextBtn.disabled = loading || currentPage >= totalPages;
     reloadBtn.disabled = loading;
+}
+
+// Отображение профиля
+function showProfile(user) {
+    currentUser = user;
+    const index = parseInt(user.id.slice(-2), 16) % 36;
+    profileView.querySelector('img').src =
+        `assets/faces/${index}.svg`;
+    profileView.querySelector('strong').textContent = user.name;
+    profileView.hidden = false;
+    profilePanel.hidden = true;
+}
+
+// Получение профиля из localStorage
+function readProfile() {
+    try {
+        return JSON.parse(localStorage.getItem(profileKey));
+    } catch {
+        return null;
+    }
 }
 
 // GoRest 1.6 
@@ -415,6 +444,32 @@ authForm.addEventListener('submit', async (event) => {
         }
     });
 
+// Восстановление профиля
+async function restoreProfile() {
+    if (!hasToken) return;
+    const saved = readProfile();
+    if (!saved?.id) {
+        profilePanel.hidden = false;
+        return;
+    }
+    try {
+        const response = await api.get(
+            'users/' + encodeURIComponent(saved.id)
+        );
+        showProfile(response.data);
+    } catch (error) {
+        if (error.response?.status === 404) {
+            profilePanel.hidden = false;
+            return;
+        }
+        handleApiError(error);
+        profileMessage.textContent =
+            'Не удалось проверить профиль. Обнови страницу.';
+    }
+}
+
+restoreProfile();
+
 // Отключение от GoRest
 disconnectBtn.addEventListener('click', () => {
     setToken('');
@@ -458,3 +513,51 @@ prevPosts.addEventListener('click', () => {
     getPosts();
 });
 
+// Создание пользователя
+profileForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = profileForm.querySelector('button');
+    if (button.disabled || currentUser) return;
+    const fields = new FormData(profileForm);
+    const name = fields.get('name').trim();
+    const email = fields.get('email').trim();
+    if (!name) {
+        profileMessage.textContent = 'Введи имя.';
+        return;
+    }
+
+    button.disabled = true;
+    profileMessage.textContent = 'Создаём профиль...';
+
+    try {
+        const response = await api.post('users', {
+            name,
+            email,
+            status: 'active'
+        });
+        showProfile(response.data);
+    } catch (error) {
+        handleApiError(error);
+        const status = error.response?.status;
+        profileMessage.textContent =
+            status === 409 || status === 422
+                ? 'Проверь имя и почту. Возможно, адрес уже занят.'
+                : 'Не удалось создать профиль.';
+        return;
+    } finally {
+        button.disabled = false;
+    }
+    try {
+        localStorage.setItem(
+            profileKey,
+            JSON.stringify(currentUser)
+        );
+
+        profileMessage.textContent = 'Профиль создан.';
+    } catch {
+        profileMessage.textContent =
+            'Профиль создан, но браузер не сохранил его.';
+    }
+
+    getUsers(1);
+});
